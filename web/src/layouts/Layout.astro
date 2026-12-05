@@ -20,6 +20,11 @@ const { title, publicPage = false } = Astro.props;
             if (protectedPage && !localStorage.getItem("access_token")) {
                 location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search));
             }
+            // Pages load their data on startup, so a copy restored by Back/Forward
+            // (the back-forward cache) would show stale data. Load it again instead.
+            addEventListener("pageshow", (event) => {
+                if (event.persisted) location.reload();
+            });
         </script>
     </head>
     <body>

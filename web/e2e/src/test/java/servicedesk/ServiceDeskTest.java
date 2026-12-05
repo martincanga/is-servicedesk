@@ -197,13 +197,19 @@ class ServiceDeskTest {
     @ParameterizedTest @ValueSource(strings={"chrome","firefox"})
     void changeStatusFromDetail(String browser) throws Exception {
         browser(browser); long id=seed("status"); signIn();
-        visit("/incidents/detail?id="+id); visible("content");
+        By row = By.cssSelector("#incidents tr[data-incident-id='" + id + "']");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(row)).findElement(By.tagName("a")).click();
+        visible("content");
         click("status-button"); visible("status-menu");
         assertEquals("true",statusOption("open").getDomAttribute("aria-selected"));
         statusOption("in_progress").click();
         wait.until(d -> status(id).equals("in_progress"));
         wait.until(d -> "true".equals(statusOption("in_progress").getDomAttribute("aria-selected")));
         assertFalse(element("status-menu").isDisplayed());
+        // Back to the list shows the new status, not the copy cached before the change.
+        driver.navigate().back(); path("/incidents");
+        wait.until(d -> d.findElement(row).getText().toLowerCase().contains("in progress"));
+        visit("/incidents/detail?id="+id); visible("content");
         // Keyboard: open with the arrow key, move down to Closed, pick it with Enter.
         element("status-button").sendKeys(Keys.ARROW_DOWN); visible("status-menu");
         driver.switchTo().activeElement().sendKeys(Keys.ARROW_DOWN);
