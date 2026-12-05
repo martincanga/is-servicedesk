@@ -37,4 +37,11 @@ def create_app(config=None):
     app.register_blueprint(auth)
     app.register_blueprint(api)
     register_cli(app)
+
+    @app.after_request
+    def no_store(response):
+        # Responses carry per-user data and tokens: never cache or reuse them.
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
     return app

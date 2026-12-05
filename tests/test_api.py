@@ -85,6 +85,7 @@ def live():
             headers["Authorization"] = f"Bearer {token}"
         response = requests.request(method, base + path, headers=headers, timeout=10, **kwargs)
         assert response.status_code == status, (path, response.status_code, response.text)
+        assert response.headers["Cache-Control"] == "no-store"
 
         if status == 204:
             assert response.content == b""
