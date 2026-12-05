@@ -27,7 +27,8 @@ async function send(path: string, method: Method, body: string | undefined, toke
     if (token) headers.set("Authorization", `Bearer ${token}`);
     if (body) headers.set("Content-Type", "application/json");
     try {
-        return await fetch(path, { method, body, headers });
+        // Never reuse a cached response: Firefox does so on Back, showing stale data.
+        return await fetch(path, { method, body, headers, cache: "no-store" });
     } catch {
         throw new Error(NETWORK_ERROR);
     }
