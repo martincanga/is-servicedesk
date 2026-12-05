@@ -8,8 +8,9 @@
     --color-surface: #ffffff;
     --color-ink: #111111;
     --color-muted: #555555;
-    --color-accent: #0000aa;
-    --color-accent-dark: #000077;
+    --color-line: #c8c8c8;
+    --color-accent: #1f3a93;
+    --color-accent-dark: #162b6e;
     --color-danger: #aa0000;
     --color-danger-dark: #770000;
     --color-warn: #aa5500;
@@ -28,10 +29,7 @@
         @apply text-xl uppercase;
     }
     a,
-    button,
-    input,
-    select,
-    textarea {
+    button {
         @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent focus-visible:outline-dashed;
     }
     a,
@@ -50,7 +48,7 @@
     input,
     textarea,
     select {
-        @apply w-full border-2 border-ink bg-surface px-3 py-2.5 text-base;
+        @apply w-full border border-ink bg-surface px-3 py-2.5 text-base focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none;
     }
     [aria-invalid="true"] {
         @apply border-danger;
@@ -98,7 +96,7 @@
     .button-primary,
     .button-secondary,
     .button-danger {
-        @apply inline-flex items-center justify-center border-2 border-ink px-5 py-2.5 text-sm uppercase;
+        @apply inline-flex items-center justify-center border border-ink px-5 py-2.5 text-sm uppercase;
     }
     .button-primary {
         @apply bg-accent text-surface hover:bg-accent-dark;
@@ -114,7 +112,7 @@
     .panel,
     .empty-state,
     .comment-card {
-        @apply border-2 border-ink bg-surface;
+        @apply border border-line bg-surface;
     }
     .empty-state {
         @apply px-6 py-16 text-center text-muted;
@@ -128,7 +126,7 @@
 
     /* Errors */
     .error-banner {
-        @apply mb-6 border-2 border-danger bg-surface px-4 py-3 text-danger;
+        @apply mb-6 border border-danger bg-surface px-4 py-3 text-danger;
     }
     .field-error {
         @apply mt-2 text-sm text-danger;
@@ -136,7 +134,7 @@
 
     /* Pagination */
     .pager-item {
-        @apply inline-flex min-h-10 min-w-10 items-center justify-center border-2 border-ink bg-surface px-3 text-sm;
+        @apply inline-flex min-h-10 min-w-10 items-center justify-center border border-line bg-surface px-3 text-sm;
     }
     a.pager-item {
         @apply hover:bg-ink hover:text-surface;
@@ -145,6 +143,6 @@
         @apply bg-accent text-surface;
     }
     .pager-item[aria-disabled] {
-        @apply border-muted bg-page text-muted;
+        @apply bg-page text-muted;
     }
 }
