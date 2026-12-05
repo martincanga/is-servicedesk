@@ -92,6 +92,10 @@ class ServiceDeskTest {
         }
     }
 
+    // getText() returns text as displayed, which CSS may uppercase; textContent is the real text.
+    String text(By by) { return wait.until(ExpectedConditions.visibilityOfElementLocated(by)).getDomProperty("textContent").trim(); }
+    String priorityBadge() { return text(By.cssSelector("#badges > span")); }
+    String statusBadge() { return text(By.cssSelector("#status-button > span")); }
     WebElement visible(String id) { return wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(id))); }
     WebElement element(String id) { return driver.findElement(By.id(id)); }
     void click(String id) { wait.until(ExpectedConditions.elementToBeClickable(By.id(id))).click(); }
@@ -135,7 +139,7 @@ class ServiceDeskTest {
         fill("title",prefix+suffix); fill("description","Line one\n  Line two");
         new Select(element("priority")).selectByValue("high"); click("save");
         wait.until(ExpectedConditions.urlContains("/incidents/detail?id="));
-        assertEquals(prefix+suffix,visible("incident-title").getText());
+        assertEquals(prefix+suffix,text(By.id("incident-title")));
     }
 
     @ParameterizedTest @ValueSource(strings={"chrome","firefox"})
@@ -162,8 +166,8 @@ class ServiceDeskTest {
     @ParameterizedTest @ValueSource(strings={"chrome","firefox"})
     void incidentCrudCommentsAndDeleteDialog(String browser) throws Exception {
         browser(browser); signIn(); create("created");
-        assertTrue(element("badges").getText().contains("High"));
-        assertTrue(element("badges").getText().contains("Open"));
+        assertEquals("High",priorityBadge());
+        assertEquals("Open",statusBadge());
         assertEquals("Line one\n  Line two",element("incident-description").getDomProperty("textContent"));
         assertEquals("No comments yet.",visible("no-comments").getText());
         fill("comment","First comment\n  Details"); click("post-comment");
@@ -182,9 +186,9 @@ class ServiceDeskTest {
         new Select(element("priority")).selectByValue("medium");
         new Select(element("status")).selectByValue("in_progress"); click("save");
         wait.until(d -> d.getCurrentUrl().equals(detail));
-        assertEquals(prefix+"edited",visible("incident-title").getText());
-        assertTrue(element("badges").getText().contains("In progress"));
-        assertTrue(element("badges").getText().contains("Medium"));
+        assertEquals(prefix+"edited",text(By.id("incident-title")));
+        assertEquals("In progress",statusBadge());
+        assertEquals("Medium",priorityBadge());
         assertEquals("Updated description",element("incident-description").getText());
         click("delete"); visible("delete-dialog");
         assertEquals("Delete \""+prefix+"edited\"? Its comments will be deleted too. This can't be undone.",element("delete-message").getText());
