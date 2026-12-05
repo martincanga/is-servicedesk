@@ -28,7 +28,7 @@ import Layout from "../../layouts/Layout.astro";
     </div>
     <div id="table-panel" class="panel overflow-x-auto" hidden>
         <table class="w-full text-left">
-            <thead class="border-b border-slate-200 bg-slate-50 text-sm text-slate-600">
+            <thead class="border-b-2 border-ink bg-ink text-sm text-surface uppercase">
                 <tr>
                     <th scope="col" class="px-6 py-4">
                         Title
@@ -47,7 +47,7 @@ import Layout from "../../layouts/Layout.astro";
                     </th>
                 </tr>
             </thead>
-            <tbody id="incidents" class="divide-y divide-slate-100"></tbody>
+            <tbody id="incidents" class="divide-y divide-ink/30"></tbody>
         </table>
     </div>
     <nav id="pagination" aria-label="Pagination" class="mt-6 flex flex-wrap justify-center gap-2" hidden></nav>
@@ -70,13 +70,13 @@ import Layout from "../../layouts/Layout.astro";
         const link = el("a", incident.title, "text-link break-words");
         link.href = `/incidents/detail?id=${incident.id}`;
 
-        const row = el("tr", "", "hover:bg-slate-50");
+        const row = el("tr", "", "hover:bg-page");
         row.dataset.incidentId = String(incident.id);
         row.append(
             cell("min-w-64 px-6 py-5", link),
             ...[incident.priority, incident.status].map((value) => cell("whitespace-nowrap px-4 py-5", badge(value))),
             ...[incident.created_at, incident.updated_at].map((value) =>
-                cell("whitespace-nowrap px-4 py-5 text-sm text-slate-500", date(value)),
+                cell("whitespace-nowrap px-4 py-5 text-sm text-muted", date(value)),
             ),
         );
         return row;

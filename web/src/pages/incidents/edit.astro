@@ -25,23 +25,27 @@ import { priorities, statuses } from "../../lib/labels";
             </Field>
             <div class="grid gap-6 sm:grid-cols-2">
                 <Field id="priority" label="Priority">
-                    <select id="priority" name="priority" required aria-describedby="priority-error">
-                        <option value="" selected disabled></option>
-                        {Object.entries(priorities).map(([value, { label }]) => (
-                            <option value={value}>{label}</option>
-                        ))}
-                    </select>
+                    <div class="select">
+                        <select id="priority" name="priority" required aria-describedby="priority-error">
+                            <option value="" selected disabled></option>
+                            {Object.entries(priorities).map(([value, { label }]) => (
+                                <option value={value}>{label}</option>
+                            ))}
+                        </select>
+                    </div>
                 </Field>
                 <!-- Disabled, and so left out of the form data, until an existing incident loads. -->
                 <Field id="status" label="Status" hidden>
-                    <select id="status" name="status" required disabled aria-describedby="status-error">
-                        {Object.entries(statuses).map(([value, { label }]) => (
-                            <option value={value}>{label}</option>
-                        ))}
-                    </select>
+                    <div class="select">
+                        <select id="status" name="status" required disabled aria-describedby="status-error">
+                            {Object.entries(statuses).map(([value, { label }]) => (
+                                <option value={value}>{label}</option>
+                            ))}
+                        </select>
+                    </div>
                 </Field>
             </div>
-            <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-6">
+            <div class="flex items-center justify-end gap-3 border-t-2 border-dashed border-ink pt-6">
                 <a id="cancel" class="button-secondary" href="/incidents">
                     Cancel
                 </a>

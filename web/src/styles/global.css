@@ -1,23 +1,38 @@
+@import "@fontsource/share-tech-mono";
 @import "tailwindcss";
+
+/* Paper white: grey page, white panels, the CGA 16-colour palette for state. */
+@theme {
+    --font-sans: "Share Tech Mono", ui-monospace, monospace;
+    --color-page: #e8e8e8;
+    --color-surface: #ffffff;
+    --color-ink: #111111;
+    --color-muted: #555555;
+    --color-accent: #0000aa;
+    --color-accent-dark: #000077;
+    --color-danger: #aa0000;
+    --color-danger-dark: #770000;
+    --color-warn: #aa5500;
+    --color-ok: #00aa00;
+}
 
 @layer base {
     body {
-        @apply bg-slate-50 text-slate-900 antialiased;
-        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        @apply bg-page font-sans text-ink;
         font-size: 1rem;
     }
     h1 {
-        @apply text-3xl font-semibold tracking-tight;
+        @apply text-3xl uppercase;
     }
     h2 {
-        @apply text-xl font-semibold tracking-tight;
+        @apply text-xl uppercase;
     }
     a,
     button,
     input,
     select,
     textarea {
-        @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600;
+        @apply focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent focus-visible:outline-dashed;
     }
     a,
     button {
@@ -30,24 +45,21 @@
         @apply cursor-wait opacity-60;
     }
     label {
-        @apply mb-2 block text-sm font-semibold text-slate-700;
+        @apply mb-2 block text-sm text-muted uppercase;
     }
     input,
     textarea,
     select {
-        @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm;
+        @apply w-full border-2 border-ink bg-surface px-3 py-2.5 text-base;
     }
     [aria-invalid="true"] {
-        @apply border-red-500;
+        @apply border-danger;
     }
     textarea {
         @apply min-h-36 resize-y;
     }
     select {
         appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2364758b'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
-        background-position: right 0.75rem center;
-        background-repeat: no-repeat;
         padding-right: 2.5rem;
     }
     [hidden] {
@@ -58,79 +70,81 @@
         max-width: calc(100vw - 2rem);
     }
     dialog::backdrop {
-        background: rgb(15 23 42 / 0.5);
-        backdrop-filter: blur(2px);
+        background: rgb(17 17 17 / 0.6);
     }
 }
 
 @layer components {
     .brand {
-        @apply flex items-center gap-3 text-lg font-bold tracking-tight;
-    }
-    .brand-mark {
-        @apply flex h-9 w-9 items-center justify-center rounded-lg bg-blue-700 text-lg font-bold text-white;
+        @apply text-lg uppercase;
     }
     .nav-link {
-        @apply text-sm font-medium text-slate-600 hover:text-blue-700;
+        @apply text-sm uppercase hover:bg-ink hover:text-surface;
     }
     .text-link {
-        @apply font-medium text-blue-700 underline-offset-4 hover:underline;
+        @apply text-accent underline underline-offset-4 hover:bg-accent hover:text-surface hover:no-underline;
+    }
+
+    /* Selects: a text marker in place of a drawn chevron. */
+    .select {
+        @apply relative;
+    }
+    .select::after {
+        content: "\25BC";
+        @apply pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs;
     }
 
     /* Buttons */
     .button-primary,
     .button-secondary,
     .button-danger {
-        @apply inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold;
+        @apply inline-flex items-center justify-center border-2 border-ink px-5 py-2.5 text-sm uppercase;
     }
     .button-primary {
-        @apply bg-blue-700 text-white shadow-sm hover:bg-blue-800;
+        @apply bg-accent text-surface hover:bg-accent-dark;
     }
     .button-secondary {
-        @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+        @apply bg-surface text-ink hover:bg-page;
     }
     .button-danger {
-        @apply bg-red-700 text-white hover:bg-red-800;
+        @apply bg-danger text-surface hover:bg-danger-dark;
     }
 
     /* Cards */
     .panel,
     .empty-state,
     .comment-card {
-        @apply rounded-xl border border-slate-200 bg-white;
-    }
-    .panel {
-        @apply shadow-sm;
+        @apply border-2 border-ink bg-surface;
     }
     .empty-state {
-        @apply px-6 py-16 text-center text-slate-600;
+        @apply px-6 py-16 text-center text-muted;
     }
     .comment-card {
         @apply p-6;
     }
     .comment-card time {
-        @apply text-sm text-slate-500;
+        @apply text-sm text-muted;
     }
 
     /* Errors */
     .error-banner {
-        @apply mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800;
+        @apply mb-6 border-2 border-danger bg-surface px-4 py-3 text-danger;
     }
     .field-error {
-        @apply mt-2 text-sm text-red-700;
+        @apply mt-2 text-sm text-danger;
     }
 
     /* Pagination */
     .pager-item {
-        @apply inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium;
+        @apply inline-flex min-h-10 min-w-10 items-center justify-center border-2 border-ink bg-surface px-3 text-sm;
     }
     a.pager-item {
-        @apply hover:border-blue-300 hover:text-blue-700;
+        @apply hover:bg-ink hover:text-surface;
     }
     .pager-item[aria-current] {
-        @apply border-blue-700 bg-blue-700 text-white;
+        @apply bg-accent text-surface;
     }
     .pager-item[aria-disabled] {
-        @apply bg-slate-50 text-slate-400;
+        @apply border-muted bg-page text-muted;
     }
 }

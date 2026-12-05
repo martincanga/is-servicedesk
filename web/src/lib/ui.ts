@@ -22,7 +22,7 @@ export function banner(error?: unknown, id = "error-banner"): void {
 
 export function badge(value: Priority | Status): HTMLElement {
     const { label, color } = value in priorities ? priorities[value as Priority] : statuses[value as Status];
-    return el("span", label, `inline-flex rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset ${color}`);
+    return el("span", label, `inline-flex border-2 border-ink px-2 py-0.5 text-sm uppercase ${color}`);
 }
 
 export function date(value: string): HTMLTimeElement {
