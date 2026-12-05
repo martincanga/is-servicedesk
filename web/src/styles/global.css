@@ -14,7 +14,7 @@
     --color-danger: #aa0000;
     --color-danger-dark: #770000;
     --color-warn: #aa5500;
-    --color-ok: #00aa00;
+    --color-done: #7b3fa0;
 }
 
 @layer base {

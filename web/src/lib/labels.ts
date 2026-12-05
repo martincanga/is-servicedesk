@@ -15,5 +15,5 @@ export const priorities: Record<Priority, Label> = {
 export const statuses: Record<Status, Label> = {
     open: { label: "Open", color: "bg-accent text-surface" },
     in_progress: { label: "In progress", color: "bg-warn text-surface" },
-    closed: { label: "Closed", color: "bg-ok text-ink" },
+    closed: { label: "Closed", color: "bg-done text-surface" },
 };
