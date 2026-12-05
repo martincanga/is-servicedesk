@@ -1,11 +1,10 @@
+---
+import Brand from "./Brand.astro";
+---
+
 <header class="border-b border-slate-200 bg-white">
     <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-4 px-6 py-5" aria-label="Main navigation">
-        <a class="brand" href="/incidents">
-            <span class="brand-mark" aria-hidden="true">
-                S
-            </span>
-            IS - Service Desk
-        </a>
+        <Brand />
         <div class="flex flex-1 items-center gap-6 sm:ml-6">
             <a class="nav-link" href="/incidents">
                 Incidents
@@ -19,6 +18,7 @@
         </button>
     </nav>
 </header>
+
 <script>
     import { logout } from "../lib/auth";
     document.getElementById("logout")?.addEventListener("click", logout);

@@ -1,0 +1,16 @@
+---
+// Label, the control passed in the slot, and the "<id>-error" message
+// that showErrors() fills in.
+interface Props {
+    id: string;
+    label: string;
+    hidden?: boolean;
+}
+const { id, label, hidden = false } = Astro.props;
+---
+
+<div id={`${id}-field`} hidden={hidden}>
+    <label for={id}>{label}</label>
+    <slot />
+    <p id={`${id}-error`} class="field-error" hidden></p>
+</div>

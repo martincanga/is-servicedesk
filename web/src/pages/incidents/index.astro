@@ -1,4 +1,5 @@
 ---
+import ErrorBanner from "../../components/ErrorBanner.astro";
 import Layout from "../../layouts/Layout.astro";
 ---
 
@@ -9,7 +10,7 @@ import Layout from "../../layouts/Layout.astro";
             New incident
         </a>
     </div>
-    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+    <ErrorBanner />
     <p id="loading" class="empty-state" role="status">
         Loading…
     </p>
@@ -51,59 +52,70 @@ import Layout from "../../layouts/Layout.astro";
     </div>
     <nav id="pagination" aria-label="Pagination" class="mt-6 flex flex-wrap justify-center gap-2" hidden></nav>
 </Layout>
+
 <script>
     import { api } from "../../lib/api";
-    import { byId, banner, el, badge, date, positiveInteger } from "../../lib/ui";
-    import type { IncidentPage } from "../../lib/types";
-    async function load() {
-        const page = positiveInteger(new URLSearchParams(location.search).get("page")) ?? 1;
-        try {
-            const data = await api<IncidentPage>(`/api/incidents?page=${page}&per_page=10`);
-            if (!data.total) byId("empty").hidden = false;
-            else if (!data.items.length) byId("past-end").hidden = false;
-            else {
-                byId("table-panel").hidden = false;
-                for (const incident of data.items) {
-                    const row = el("tr", "", "hover:bg-slate-50");
-                    row.dataset.incidentId = String(incident.id);
-                    const title = el("td", "", "px-6 py-5 min-w-64");
-                    const link = el("a", incident.title, "text-link break-words");
-                    link.href = `/incidents/detail?id=${incident.id}`;
-                    title.append(link);
-                    row.append(title);
-                    for (const value of [incident.priority, incident.status]) {
-                        const cell = el("td", "", "px-4 py-5 whitespace-nowrap");
-                        cell.append(badge(value));
-                        row.append(cell);
-                    }
-                    for (const value of [incident.created_at, incident.updated_at]) {
-                        const cell = el("td", "", "px-4 py-5 text-sm text-slate-500 whitespace-nowrap");
-                        cell.append(date(value));
-                        row.append(cell);
-                    }
-                    byId("incidents").append(row);
-                }
-            }
-            const pager = byId("pagination");
-            if (data.pages > 1) {
-                pager.hidden = false;
-                function item(label: string, number: number, disabled = false, current = false) {
-                    const node = disabled || current ? el("span", label, "pager-item") : el("a", label, "pager-item");
-                    if (node instanceof HTMLAnchorElement) node.href = `/incidents?page=${number}`;
-                    if (disabled) node.setAttribute("aria-disabled", "true");
-                    if (current) node.setAttribute("aria-current", "page");
-                    pager.append(node);
-                }
-                item("Previous", Math.max(1, page - 1), page <= 1);
-                for (let number = 1; number <= data.pages; number++)
-                    item(String(number), number, false, page === number);
-                item("Next", page + 1, page >= data.pages);
-            }
-        } catch (error) {
-            banner(error);
-        } finally {
-            byId("loading").hidden = true;
-        }
+    import type { Incident, IncidentPage } from "../../lib/types";
+    import { badge, byId, date, el, loadPage, positiveInteger } from "../../lib/ui";
+
+    const page = positiveInteger(new URLSearchParams(location.search).get("page")) ?? 1;
+
+    function cell(className: string, content: Node): HTMLTableCellElement {
+        const node = el("td", "", className);
+        node.append(content);
+        return node;
     }
-    void load();
+
+    function renderRow(incident: Incident): HTMLTableRowElement {
+        const link = el("a", incident.title, "text-link break-words");
+        link.href = `/incidents/detail?id=${incident.id}`;
+
+        const row = el("tr", "", "hover:bg-slate-50");
+        row.dataset.incidentId = String(incident.id);
+        row.append(
+            cell("min-w-64 px-6 py-5", link),
+            ...[incident.priority, incident.status].map((value) => cell("whitespace-nowrap px-4 py-5", badge(value))),
+            ...[incident.created_at, incident.updated_at].map((value) =>
+                cell("whitespace-nowrap px-4 py-5 text-sm text-slate-500", date(value)),
+            ),
+        );
+        return row;
+    }
+
+    /** A link to `target`, the current page, or a disabled item when `target` is null. */
+    function pagerItem(label: string, target: number | null): HTMLElement {
+        if (target !== null && target !== page) {
+            const link = el("a", label, "pager-item");
+            link.href = `/incidents?page=${target}`;
+            return link;
+        }
+        const item = el("span", label, "pager-item");
+        if (target === null) item.setAttribute("aria-disabled", "true");
+        else item.setAttribute("aria-current", "page");
+        return item;
+    }
+
+    function renderPager(pages: number): void {
+        const numbers = Array.from({ length: pages }, (_, index) => index + 1);
+        const pager = byId("pagination");
+        pager.append(
+            pagerItem("Previous", page > 1 ? page - 1 : null),
+            ...numbers.map((number) => pagerItem(String(number), number)),
+            pagerItem("Next", page < pages ? page + 1 : null),
+        );
+        pager.hidden = false;
+    }
+
+    void loadPage(async () => {
+        const data = await api<IncidentPage>(`/api/incidents?page=${page}&per_page=10`);
+        if (!data.total) {
+            byId("empty").hidden = false;
+        } else if (!data.items.length) {
+            byId("past-end").hidden = false;
+        } else {
+            byId("incidents").append(...data.items.map(renderRow));
+            byId("table-panel").hidden = false;
+        }
+        if (data.pages > 1) renderPager(data.pages);
+    });
 </script>

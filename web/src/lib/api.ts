@@ -1,6 +1,8 @@
-import { accessToken, refreshToken, clearTokens, loginRedirect } from "./auth";
+import { accessToken, clearTokens, loginRedirect, refreshToken, saveTokens } from "./auth";
 import type { ApiError } from "./types";
+
 export const NETWORK_ERROR = "Couldn't reach the server. Check your connection and try again.";
+
 export class ApiFailure extends Error {
     constructor(
         public status: number,
@@ -9,60 +11,71 @@ export class ApiFailure extends Error {
         super(body.message);
     }
 }
+
+type Method = "GET" | "POST" | "PUT" | "DELETE";
+
 let refreshInFlight: Promise<string> | null = null;
+
 function endSession(): never {
     clearTokens();
     loginRedirect();
     throw new ApiFailure(401, { error: "unauthorized", message: "Session expired" });
 }
-async function send(path: string, init: RequestInit, token: string | null): Promise<Response> {
-    const headers = new Headers(init.headers);
+
+async function send(path: string, method: Method, body: string | undefined, token: string | null): Promise<Response> {
+    const headers = new Headers();
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    if (init.body) headers.set("Content-Type", "application/json");
+    if (body) headers.set("Content-Type", "application/json");
     try {
-        return await fetch(path, { ...init, headers });
+        return await fetch(path, { method, body, headers });
     } catch {
         throw new Error(NETWORK_ERROR);
     }
 }
+
 async function refresh(): Promise<string> {
     const token = refreshToken();
     if (!token) return endSession();
     try {
-        const response = await send("/api/auth/refresh", { method: "POST" }, token);
+        const response = await send("/api/auth/refresh", "POST", undefined, token);
         if (!response.ok) return endSession();
-        const data = await response.json();
+        const { access_token } = await response.json();
+        // The user logged out or in again while this refresh was in flight.
         if (refreshToken() !== token) return endSession();
-        localStorage.setItem("access_token", data.access_token);
-        return data.access_token;
+        saveTokens({ access_token });
+        return access_token;
     } catch {
         return endSession();
     }
 }
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+
+/** Call the API with a JSON body, refreshing an expired access token once. */
+export async function api<T>(path: string, method: Method = "GET", data?: unknown): Promise<T> {
+    const body = data === undefined ? undefined : JSON.stringify(data);
     const originalToken = accessToken();
-    let response = await send(path, init, originalToken);
+    let response = await send(path, method, body, originalToken);
+
     if (response.status === 401 && path !== "/api/auth/login") {
         // A delayed 401 may arrive after another request has already refreshed.
         let token = accessToken();
         if (!token || token === originalToken) {
-            if (!refreshInFlight)
-                refreshInFlight = refresh().finally(() => {
-                    refreshInFlight = null;
-                });
+            refreshInFlight ??= refresh().finally(() => {
+                refreshInFlight = null;
+            });
             token = await refreshInFlight;
         }
-        response = await send(path, init, token);
+        response = await send(path, method, body, token);
         if (response.status === 401) return endSession();
     }
+
     if (!response.ok) {
-        let body: ApiError;
+        let error: ApiError;
         try {
-            body = await response.json();
+            error = await response.json();
         } catch {
             throw new Error(NETWORK_ERROR);
         }
-        throw new ApiFailure(response.status, body);
+        throw new ApiFailure(response.status, error);
     }
     return response.status === 204 ? (undefined as T) : response.json();
 }

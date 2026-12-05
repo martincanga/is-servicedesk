@@ -1,22 +1,19 @@
 ---
+import Brand from "../components/Brand.astro";
+import ErrorBanner from "../components/ErrorBanner.astro";
+import Field from "../components/Field.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="Login" publicPage>
     <div class="mb-10 flex justify-center">
-        <a class="brand" href="/incidents">
-            <span class="brand-mark" aria-hidden="true">
-                S
-            </span>
-            IS - Service Desk
-        </a>
+        <Brand />
     </div>
     <section class="panel p-8 sm:p-10">
         <h1 class="mb-8">Login</h1>
-        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+        <ErrorBanner />
         <form id="login-form" novalidate class="space-y-6">
-            <div>
-                <label for="email">Email</label>
+            <Field id="email" label="Email">
                 <input
                     id="email"
                     name="email"
@@ -25,10 +22,8 @@ import Layout from "../layouts/Layout.astro";
                     required
                     aria-describedby="email-error"
                 />
-                <p id="email-error" class="field-error" hidden></p>
-            </div>
-            <div>
-                <label for="password">Password</label>
+            </Field>
+            <Field id="password" label="Password">
                 <input
                     id="password"
                     name="password"
@@ -37,43 +32,38 @@ import Layout from "../layouts/Layout.astro";
                     required
                     aria-describedby="password-error"
                 />
-                <p id="password-error" class="field-error" hidden></p>
-            </div>
+            </Field>
             <button id="login-submit" type="submit" class="button-primary w-full">
                 Login
             </button>
         </form>
     </section>
 </Layout>
+
 <script>
     import { api, ApiFailure } from "../lib/api";
-    import { accessToken, saveTokens, safeNext } from "../lib/auth";
-    import { loginErrors, showErrors } from "../lib/validation";
-    import { byId, banner } from "../lib/ui";
+    import { accessToken, safeNext, saveTokens } from "../lib/auth";
     import type { Tokens } from "../lib/types";
+    import { byId, whileBusy } from "../lib/ui";
+    import { loginErrors, showErrors } from "../lib/validation";
+
     if (accessToken()) location.replace("/incidents");
-    const form = byId<HTMLFormElement>("login-form");
-    form.addEventListener("submit", async (event) => {
+
+    const email = byId<HTMLInputElement>("email");
+    const password = byId<HTMLInputElement>("password");
+
+    byId("login-form").addEventListener("submit", (event) => {
         event.preventDefault();
-        banner();
-        const email = byId<HTMLInputElement>("email");
-        const password = byId<HTMLInputElement>("password");
-        if (!showErrors(loginErrors(email.value, password.value))) return;
-        const button = byId<HTMLButtonElement>("login-submit");
-        button.disabled = true;
-        try {
-            saveTokens(
-                await api<Tokens>("/api/auth/login", {
-                    method: "POST",
-                    body: JSON.stringify({ email: email.value, password: password.value }),
-                }),
-            );
+        void whileBusy(byId("login-submit"), "error-banner", async () => {
+            const credentials = { email: email.value, password: password.value };
+            if (!showErrors(loginErrors(credentials.email, credentials.password))) return;
+            try {
+                saveTokens(await api<Tokens>("/api/auth/login", "POST", credentials));
+            } catch (error) {
+                if (error instanceof ApiFailure && error.status === 401) password.value = "";
+                throw error;
+            }
             location.assign(safeNext(new URLSearchParams(location.search).get("next")));
-        } catch (error) {
-            banner(error);
-            if (error instanceof ApiFailure && error.status === 401) password.value = "";
-        } finally {
-            button.disabled = false;
-        }
+        });
     });
 </script>

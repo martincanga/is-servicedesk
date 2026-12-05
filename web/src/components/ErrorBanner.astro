@@ -1,0 +1,9 @@
+---
+interface Props {
+    id?: string;
+    class?: string;
+}
+const { id = "error-banner", class: className } = Astro.props;
+---
+
+<div id={id} class:list={["error-banner", className]} role="alert" hidden></div>

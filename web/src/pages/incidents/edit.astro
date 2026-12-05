@@ -1,4 +1,7 @@
 ---
+import ErrorBanner from "../../components/ErrorBanner.astro";
+import Field from "../../components/Field.astro";
+import NotFound from "../../components/NotFound.astro";
 import Layout from "../../layouts/Layout.astro";
 import { priorities, statuses } from "../../lib/labels";
 ---
@@ -8,47 +11,35 @@ import { priorities, statuses } from "../../lib/labels";
         <h1 id="heading" class="mb-8">
             New incident
         </h1>
-        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+        <ErrorBanner />
         <p id="loading" class="empty-state" role="status" hidden>
             Loading…
         </p>
-        <div id="not-found" class="empty-state" hidden>
-            <p class="mb-4">Incident not found.</p>
-            <a class="text-link" href="/incidents">
-                Incidents
-            </a>
-        </div>
+        <NotFound />
         <form id="incident-form" class="panel space-y-6 p-6 sm:p-8" novalidate hidden>
-            <div>
-                <label for="title">Title</label>
+            <Field id="title" label="Title">
                 <input id="title" name="title" required aria-describedby="title-error" />
-                <p id="title-error" class="field-error" hidden></p>
-            </div>
-            <div>
-                <label for="description">Description</label>
+            </Field>
+            <Field id="description" label="Description">
                 <textarea id="description" name="description" required aria-describedby="description-error"></textarea>
-                <p id="description-error" class="field-error" hidden></p>
-            </div>
+            </Field>
             <div class="grid gap-6 sm:grid-cols-2">
-                <div>
-                    <label for="priority">Priority</label>
+                <Field id="priority" label="Priority">
                     <select id="priority" name="priority" required aria-describedby="priority-error">
                         <option value="" selected disabled></option>
-                        {Object.entries(priorities).map(([value, entry]) => (
-                            <option value={value}>{entry.label}</option>
+                        {Object.entries(priorities).map(([value, { label }]) => (
+                            <option value={value}>{label}</option>
                         ))}
                     </select>
-                    <p id="priority-error" class="field-error" hidden></p>
-                </div>
-                <div id="status-field" hidden>
-                    <label for="status">Status</label>
+                </Field>
+                <!-- Disabled, and so left out of the form data, until an existing incident loads. -->
+                <Field id="status" label="Status" hidden>
                     <select id="status" name="status" required disabled aria-describedby="status-error">
-                        {Object.entries(statuses).map(([value, entry]) => (
-                            <option value={value}>{entry.label}</option>
+                        {Object.entries(statuses).map(([value, { label }]) => (
+                            <option value={value}>{label}</option>
                         ))}
                     </select>
-                    <p id="status-error" class="field-error" hidden></p>
-                </div>
+                </Field>
             </div>
             <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-6">
                 <a id="cancel" class="button-secondary" href="/incidents">
@@ -61,59 +52,54 @@ import { priorities, statuses } from "../../lib/labels";
         </form>
     </div>
 </Layout>
+
 <script>
-    import { api, ApiFailure } from "../../lib/api";
-    import { byId, banner, notFound, positiveInteger } from "../../lib/ui";
-    import { incidentErrors, showErrors } from "../../lib/validation";
+    import { api } from "../../lib/api";
     import type { Incident } from "../../lib/types";
+    import { byId, loadPage, notFound, positiveInteger, whileBusy } from "../../lib/ui";
+    import { incidentErrors, showErrors } from "../../lib/validation";
+
+    type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
     const params = new URLSearchParams(location.search);
     const editing = params.has("id");
     const id = positiveInteger(params.get("id"));
     const form = byId<HTMLFormElement>("incident-form");
     const save = byId<HTMLButtonElement>("save");
-    async function load() {
-        if (editing) {
-            document.title = "Edit incident · IS - Service Desk";
-            byId("heading").textContent = "Edit incident";
-            save.textContent = "Save changes";
-            if (!id) {
-                notFound();
-                return;
-            }
-            byId("loading").hidden = false;
-            try {
-                const incident = await api<Incident>(`/api/incidents/${id}`);
-                for (const field of ["title", "description", "priority", "status"] as const)
-                    byId<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(field).value = incident[field];
-                byId("status-field").hidden = false;
-                byId<HTMLSelectElement>("status").disabled = false;
-                byId<HTMLAnchorElement>("cancel").href = `/incidents/detail?id=${id}`;
-                form.hidden = false;
-            } catch (error) {
-                if (error instanceof ApiFailure && error.status === 404) notFound();
-                else banner(error);
-            } finally {
-                byId("loading").hidden = true;
-            }
-        } else form.hidden = false;
-    }
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        banner();
-        const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-        if (!showErrors(incidentErrors(data, editing))) return;
-        save.disabled = true;
-        try {
-            const incident = await api<Incident>(editing ? `/api/incidents/${id}` : "/api/incidents", {
-                method: editing ? "PUT" : "POST",
-                body: JSON.stringify(data),
-            });
-            location.assign(`/incidents/detail?id=${incident.id}`);
-        } catch (error) {
-            banner(error);
-        } finally {
-            save.disabled = false;
+
+    function showIncident(incident: Incident): void {
+        for (const field of ["title", "description", "priority", "status"] as const) {
+            byId<Control>(field).value = incident[field];
         }
+        byId("status-field").hidden = false;
+        byId<HTMLSelectElement>("status").disabled = false;
+        byId<HTMLAnchorElement>("cancel").href = `/incidents/detail?id=${id}`;
+        form.hidden = false;
+    }
+
+    if (!editing) {
+        form.hidden = false;
+    } else {
+        document.title = document.title.replace("New incident", "Edit incident");
+        byId("heading").textContent = "Edit incident";
+        save.textContent = "Save changes";
+        if (!id) {
+            notFound();
+        } else {
+            byId("loading").hidden = false;
+            void loadPage(async () => showIncident(await api<Incident>(`/api/incidents/${id}`)));
+        }
+    }
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void whileBusy(save, "error-banner", async () => {
+            const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+            if (!showErrors(incidentErrors(data, editing))) return;
+            const incident = editing
+                ? await api<Incident>(`/api/incidents/${id}`, "PUT", data)
+                : await api<Incident>("/api/incidents", "POST", data);
+            location.assign(`/incidents/detail?id=${incident.id}`);
+        });
     });
-    void load();
 </script>
