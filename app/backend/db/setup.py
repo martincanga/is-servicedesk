@@ -50,11 +50,13 @@ def main():
         ).fetchone()
         if not existing:
             conn.execute(sql.SQL("CREATE ROLE {}").format(role))
+        # A new role has no other attributes, and a non-superuser administrator
+        # (CREATEROLE only) may not even mention SUPERUSER, CREATEDB, REPLICATION
+        # or BYPASSRLS, so only the attributes it can manage are set here.
         conn.execute(
-            sql.SQL(
-                "ALTER ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
-                "NOREPLICATION NOBYPASSRLS PASSWORD {}"
-            ).format(role, sql.Literal(runtime.password))
+            sql.SQL("ALTER ROLE {} LOGIN NOCREATEROLE PASSWORD {}").format(
+                role, sql.Literal(runtime.password)
+            )
         )
 
         # The API needs data access, not schema ownership or object creation.
