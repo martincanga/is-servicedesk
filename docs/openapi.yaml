@@ -1,0 +1,442 @@
+openapi: 3.0.3
+info:
+  title: Incident Management API
+  version: 1.0.0
+  description: |
+    REST API for managing incidents and their comments.
+    Implemented in Python with Flask; data is stored in PostgreSQL.
+
+    Every endpoint except `POST /api/auth/login` requires a JWT in the
+    `Authorization: Bearer <token>` header. `POST /api/auth/refresh` takes the
+    refresh token; every other endpoint takes the access token.
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+
+tags:
+  - name: Auth
+    description: Login and token refresh
+  - name: Incidents
+    description: Create, read, update and delete incidents
+  - name: Comments
+    description: Comments associated with an incident
+
+security:
+  - accessToken: []
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with email and password
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Credentials are valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Get a new access token
+      description: Send the refresh token in the `Authorization` header.
+      operationId: refresh
+      security:
+        - refreshToken: []
+      responses:
+        '200':
+          description: New access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/incidents:
+    get:
+      tags: [Incidents]
+      summary: List incidents (paginated, newest first)
+      operationId: listIncidents
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: One page of incidents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Incidents]
+      summary: Create an incident
+      description: The new incident's `status` is always `open`.
+      operationId: createIncident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentCreate'
+      responses:
+        '201':
+          description: Incident created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Incident'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/incidents/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IncidentId'
+    get:
+      tags: [Incidents]
+      summary: Get an incident by id
+      operationId: getIncident
+      responses:
+        '200':
+          description: The incident
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Incident'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Incidents]
+      summary: Replace an incident
+      description: Full replacement. `title`, `description`, `priority` and `status` must all be sent.
+      operationId: updateIncident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentUpdate'
+      responses:
+        '200':
+          description: Incident updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Incident'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Incidents]
+      summary: Delete an incident
+      description: Deletes the incident and all of its comments.
+      operationId: deleteIncident
+      responses:
+        '204':
+          description: Incident deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/incidents/{id}/comments:
+    parameters:
+      - $ref: '#/components/parameters/IncidentId'
+    get:
+      tags: [Comments]
+      summary: List the comments of an incident (oldest first)
+      operationId: listComments
+      responses:
+        '200':
+          description: Comments of the incident
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Comments]
+      summary: Add a comment to an incident
+      description: The author (`user_id`) is the user identified by the access token.
+      operationId: createComment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    accessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from login or refresh. Expires after 1 hour.
+    refreshToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Refresh token from login. Expires after 30 days.
+
+  parameters:
+    IncidentId:
+      name: id
+      in: path
+      required: true
+      description: Incident identifier
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    BadRequest:
+      description: The request body or parameters are invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: bad_request
+            message: "'title' is required"
+    Unauthorized:
+      description: Missing, invalid or expired token, or wrong login credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: unauthorized
+            message: Token has expired
+    NotFound:
+      description: The incident does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: not_found
+            message: Incident 42 not found
+
+  schemas:
+    Priority:
+      type: string
+      enum: [low, medium, high]
+
+    Status:
+      type: string
+      enum: [open, in_progress, closed]
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+      additionalProperties: false
+
+    LoginResponse:
+      type: object
+      required: [access_token, refresh_token]
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+
+    RefreshResponse:
+      type: object
+      required: [access_token]
+      properties:
+        access_token:
+          type: string
+
+    Incident:
+      type: object
+      required: [id, title, description, priority, status, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          example: 42
+        title:
+          type: string
+          maxLength: 255
+          example: Database server unreachable
+        description:
+          type: string
+          example: The primary database stopped answering connections at 09:14.
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          $ref: '#/components/schemas/Status'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+
+    IncidentPage:
+      type: object
+      required: [items, page, per_page, total, pages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Incident'
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          description: Total number of incidents
+          example: 57
+        pages:
+          type: integer
+          description: Total number of pages
+          example: 6
+
+    IncidentCreate:
+      type: object
+      required: [title, description, priority]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          minLength: 1
+        priority:
+          $ref: '#/components/schemas/Priority'
+      additionalProperties: false
+
+    IncidentUpdate:
+      type: object
+      required: [title, description, priority, status]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          minLength: 1
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          $ref: '#/components/schemas/Status'
+      additionalProperties: false
+
+    Comment:
+      type: object
+      required: [id, incident_id, user_id, comment, created_at]
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          example: 7
+        incident_id:
+          type: integer
+          readOnly: true
+          example: 42
+        user_id:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Author of the comment; null if the user was deleted
+          example: 3
+        comment:
+          type: string
+          example: Failover to the replica completed, investigating root cause.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+
+    CommentCreate:
+      type: object
+      required: [comment]
+      properties:
+        comment:
+          type: string
+          minLength: 1
+      additionalProperties: false
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Machine-readable error code
+          enum: [bad_request, unauthorized, not_found, internal_error]
+        message:
+          type: string
+          description: Human-readable explanation
