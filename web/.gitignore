@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.astro/
+e2e/target/
