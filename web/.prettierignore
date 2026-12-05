@@ -1,0 +1,4 @@
+dist/
+.astro/
+e2e/
+pnpm-lock.yaml
