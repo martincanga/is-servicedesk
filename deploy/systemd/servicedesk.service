@@ -1,0 +1,16 @@
+[Unit]
+Description=IS - Service Desk API (Gunicorn)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=servicedesk
+Group=servicedesk
+WorkingDirectory=/srv/servicedesk
+RuntimeDirectory=servicedesk
+Environment=PROMETHEUS_MULTIPROC_DIR=/run/servicedesk
+ExecStart=/srv/servicedesk/.venv/bin/gunicorn -c /srv/servicedesk/deploy/gunicorn.conf.py "app.backend:create_app()"
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

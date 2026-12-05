@@ -1,0 +1,80 @@
+# Installed as /etc/prometheus/rules/servicedesk.yml (DEPLOYMENT_SPEC.md §9.3).
+groups:
+  - name: servicedesk
+    rules:
+      - alert: NodeDown
+        expr: up{job="node"} == 0
+        for: 5m
+        annotations:
+          summary: node_exporter on {{ $labels.instance }} is not answering scrapes
+
+      - alert: HighCpuUsage
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{job="node", mode="idle"}[5m])) > 0.9
+        for: 15m
+        annotations:
+          summary: CPU is {{ $value | humanizePercentage }} busy
+
+      - alert: HighMemoryUsage
+        expr: 1 - node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"} > 0.95
+        for: 10m
+        annotations:
+          summary: Memory is {{ $value | humanizePercentage }} used
+
+      # Real filesystems only: snaps (squashfs) are always 100% full.
+      - alert: DiskAlmostFull
+        expr: |
+          1 - node_filesystem_avail_bytes{job="node", fstype!~"tmpfs|ramfs|squashfs|overlay|fuse.*"}
+            / node_filesystem_size_bytes{job="node", fstype!~"tmpfs|ramfs|squashfs|overlay|fuse.*"}
+          > 0.9
+        for: 5m
+        annotations:
+          summary: "{{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full"
+
+      - alert: ServiceDown
+        expr: probe_success{job=~"blackbox_web|blackbox_api"} == 0
+        for: 2m
+        annotations:
+          summary: "{{ $labels.instance }} is failing its {{ $labels.job }} probe"
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(flask_http_request_duration_seconds_count{job="servicedesk", status=~"5.."}[5m]))
+            / sum(rate(flask_http_request_duration_seconds_count{job="servicedesk"}[5m]))
+          > 0.05
+        for: 5m
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of API responses are 5xx"
+
+      - alert: SlowResponses
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(flask_http_request_duration_seconds_bucket{job="servicedesk"}[5m])))
+          > 1
+        for: 10m
+        annotations:
+          summary: "API p95 response time is {{ $value | humanizeDuration }}"
+
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 2m
+        annotations:
+          summary: postgres_exporter cannot reach PostgreSQL
+
+      - alert: SystemdUnitFailed
+        expr: |
+          node_systemd_unit_state{state="failed",
+            name=~"(servicedesk|nginx|postgresql@18-main|prometheus|prometheus-alertmanager|grafana-server)\\.service"}
+          == 1
+        for: 1m
+        annotations:
+          summary: "{{ $labels.name }} has failed"
+
+      - alert: BackupFailed
+        expr: servicedesk_backup_last_exit_status != 0
+        annotations:
+          summary: "The last database backup failed (exit status {{ $value }}); see journalctl -t servicedesk-backup"
+
+      - alert: BackupMissing
+        expr: time() - servicedesk_backup_last_success_timestamp_seconds > 26 * 3600
+        annotations:
+          summary: "No successful database backup for {{ $value | humanizeDuration }}"

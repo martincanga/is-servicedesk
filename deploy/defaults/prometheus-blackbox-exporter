@@ -1,0 +1,2 @@
+# Installed as /etc/default/prometheus-blackbox-exporter. Read by its systemd unit as $ARGS.
+ARGS="--config.file=/etc/prometheus/blackbox.yml --web.listen-address=127.0.0.1:9115"

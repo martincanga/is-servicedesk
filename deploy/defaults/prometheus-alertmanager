@@ -1,0 +1,4 @@
+# Installed as /etc/default/prometheus-alertmanager. Read by its systemd unit as $ARGS.
+# An empty --cluster.listen-address turns off HA clustering, which would otherwise
+# listen on 0.0.0.0:9094.
+ARGS="--web.listen-address=127.0.0.1:9093 --cluster.listen-address="

@@ -1,0 +1,6 @@
+# Nightly database dump at 03:00 server time (DEPLOYMENT_SPEC.md §10).
+# Installed as /etc/cron.d/servicedesk-backup (root:root 0644).
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+0 3 * * * servicedesk /srv/servicedesk/deploy/backup/backup.sh

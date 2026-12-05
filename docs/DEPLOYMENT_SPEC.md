@@ -3,12 +3,12 @@
 | | |
 |---|---|
 | Version | 1.0.0 |
-| Server | Ubuntu Server 24.04 LTS, static public IP |
+| Server | Ubuntu Server 26.04 LTS, static public IP |
 | Public URL | `https://is-servicedesk.duckdns.org` |
 | Reverse proxy | nginx (Ubuntu package) |
 | TLS | Let's Encrypt via Certbot (snap) + `certbot-dns-duckdns`, DNS-01 challenge |
 | App server | Gunicorn on `127.0.0.1:5000`, systemd service `servicedesk` |
-| Database | PostgreSQL 16 (Ubuntu package), same machine |
+| Database | PostgreSQL 18 (Ubuntu package), same machine |
 | Front end | Built on the server (Node 24 from NodeSource, pnpm via corepack) |
 | Backups | Nightly `pg_dump` at 03:00 via cron, 7 kept, local disk |
 | Monitoring | Prometheus + exporters + Alertmanager (Ubuntu packages), Grafana (Grafana apt repo) |
@@ -55,7 +55,7 @@ Localhost only (reach through SSH tunnel):
 | Path | Owner / mode | Content |
 |---|---|---|
 | `/srv/servicedesk/` | `servicedesk:servicedesk` | Git checkout of the repository |
-| `/srv/servicedesk/.venv/` | `servicedesk` | Python 3.12 virtualenv |
+| `/srv/servicedesk/.venv/` | `servicedesk` | Python 3.14 virtualenv |
 | `/srv/servicedesk/.env` | `servicedesk:servicedesk 0600` | App and database secrets (§5.3) |
 | `/srv/servicedesk/web/dist/` | `servicedesk`, world-readable | Built front end served by nginx |
 | `/var/backups/servicedesk/` | `servicedesk:servicedesk 0700` | Database dumps |
@@ -68,7 +68,7 @@ nginx (`www-data`) must be able to traverse `/srv/servicedesk` and `/srv/service
 
 | Package | Source |
 |---|---|
-| `nginx`, `postgresql` (16), `python3.12-venv`, `git`, `ufw` | Ubuntu |
+| `nginx`, `postgresql` (18), `python3-venv` (Python 3.14), `git`, `ufw`, `acl` | Ubuntu |
 | `prometheus`, `prometheus-node-exporter`, `prometheus-postgres-exporter`, `prometheus-nginx-exporter`, `prometheus-blackbox-exporter`, `prometheus-alertmanager` | Ubuntu |
 | `grafana` | `https://apt.grafana.com` (official Grafana apt repo) |
 | `nodejs` 24.x | NodeSource apt repo (`web/.nvmrc` says 24; `web/package.json` allows 24 or 26) |
@@ -92,7 +92,7 @@ Every other service listens on `127.0.0.1` only (§9), so it is unreachable from
 
 ### 5.1 Code
 - Cloned with `git clone <git-remote-url> /srv/servicedesk` as `servicedesk`. The remote URL is filled in at install time.
-- Python: `python3.12 -m venv /srv/servicedesk/.venv`, then `pip install -r requirements.txt`.
+- Python: `python3 -m venv /srv/servicedesk/.venv`, then `pip install -r requirements.txt`.
 - Front end: `cd web && pnpm install --frozen-lockfile && pnpm build`, run as `servicedesk`.
 
 ### 5.2 Changes required in the repository
@@ -250,14 +250,14 @@ proxy_set_header X-Forwarded-Proto $scheme;
 ## 8. Database
 
 ### 8.1 PostgreSQL
-- PostgreSQL 16 from Ubuntu, listening on `localhost` only (package default).
+- PostgreSQL 18 from Ubuntu, listening on `localhost` only (package default).
 - Clients connect over TCP to `127.0.0.1` with password authentication (`scram-sha-256`, package default for `host` lines).
 
 ### 8.2 Roles
 
 | Role | Created by | Privileges | Used by |
 |---|---|---|---|
-| `servicedesk_owner` | install (as `postgres`) | `LOGIN`, password, not superuser; owns database `servicedesk` | `python -m app.backend.db.setup`, backups, restores |
+| `servicedesk_owner` | install (as `postgres`) | `LOGIN`, `CREATEROLE` (to manage `servicedesk_app`), password, not superuser; owns database `servicedesk` | `python -m app.backend.db.setup`, backups, restores |
 | `servicedesk_app` | `python -m app.backend.db.setup` | Data access to the three tables and their sequences only | The running app (`DATABASE_URL`) |
 | `postgres_exporter` | install (as `postgres`) | `LOGIN`, password, member of `pg_monitor` | postgres_exporter |
 
@@ -327,7 +327,7 @@ servicedesk_backup_last_size_bytes <size of last successful dump>
 | `HighErrorRate` | App 5xx responses > 5% of all responses | 5m |
 | `SlowResponses` | App p95 request duration > 1s | 10m |
 | `PostgresDown` | `pg_up == 0` | 2m |
-| `SystemdUnitFailed` | `node_systemd_unit_state{state="failed"} == 1` for `servicedesk`, `nginx`, `postgresql@16-main`, `prometheus`, `prometheus-alertmanager`, `grafana-server` | 1m |
+| `SystemdUnitFailed` | `node_systemd_unit_state{state="failed"} == 1` for `servicedesk`, `nginx`, `postgresql@18-main`, `prometheus`, `prometheus-alertmanager`, `grafana-server` | 1m |
 | `BackupFailed` | `servicedesk_backup_last_exit_status != 0` | 0m |
 | `BackupMissing` | `time() - servicedesk_backup_last_success_timestamp_seconds > 26 * 3600` | 0m |
 

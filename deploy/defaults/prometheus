@@ -1,0 +1,2 @@
+# Installed as /etc/default/prometheus. Read by its systemd unit as $ARGS.
+ARGS="--web.listen-address=127.0.0.1:9090 --storage.tsdb.retention.time=15d"

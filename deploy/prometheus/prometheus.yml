@@ -1,0 +1,58 @@
+# Installed as /etc/prometheus/prometheus.yml (DEPLOYMENT_SPEC.md §9.1).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["127.0.0.1:9093"]
+
+rule_files:
+  - /etc/prometheus/rules/servicedesk.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: node
+    static_configs:
+      - targets: ["127.0.0.1:9100"]
+
+  - job_name: postgres
+    static_configs:
+      - targets: ["127.0.0.1:9187"]
+
+  - job_name: nginx
+    static_configs:
+      - targets: ["127.0.0.1:9113"]
+
+  # Gunicorn; /metrics adds up all workers.
+  - job_name: servicedesk
+    static_configs:
+      - targets: ["127.0.0.1:5000"]
+
+  # The public site, through DNS, TLS and nginx: / redirects to /incidents.
+  - job_name: blackbox_web
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["https://is-servicedesk.duckdns.org/"]
+    relabel_configs: &blackbox_relabel
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
+
+  # The API without a token must answer 401: nginx → Gunicorn → Flask all work.
+  - job_name: blackbox_api
+    metrics_path: /probe
+    params:
+      module: [http_401]
+    static_configs:
+      - targets: ["https://is-servicedesk.duckdns.org/api/incidents"]
+    relabel_configs: *blackbox_relabel

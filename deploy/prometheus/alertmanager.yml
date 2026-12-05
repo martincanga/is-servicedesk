@@ -1,0 +1,17 @@
+# Installed as /etc/prometheus/alertmanager.yml (DEPLOYMENT_SPEC.md §9.4).
+# The relay needs no authentication and no TLS.
+global:
+  smtp_smarthost: relay.uniovi.es:25
+  smtp_from: noreply-is-servicedesk@uniovi.es
+  smtp_require_tls: false
+
+route:
+  receiver: email
+  group_by: [alertname]
+  repeat_interval: 4h
+
+receivers:
+  - name: email
+    email_configs:
+      - to: uo301022@uniovi.es
+        send_resolved: false

@@ -1,0 +1,5 @@
+# Installed as /etc/default/prometheus-postgres-exporter (root:prometheus 0640):
+# it holds a password. Replace <postgres-exporter-password> on the server only.
+# Connects to the "postgres" database, so the restore runbook can drop "servicedesk".
+DATA_SOURCE_NAME="postgresql://postgres_exporter:<postgres-exporter-password>@127.0.0.1:5432/postgres"
+ARGS="--web.listen-address=127.0.0.1:9187"

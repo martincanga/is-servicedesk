@@ -45,11 +45,19 @@ origin.
 
 ## Production
 
-Follow `docs/DEPLOYMENT_SPEC.md`. In short: run the API under Gunicorn rather
-than `flask run`, build the frontend with `pnpm build` (type-checks, then writes
-`web/dist`), and serve `web/dist` from nginx with `/api` proxied to the API.
-`web/deploy/nginx.conf` is a minimal example. TypeScript is pinned to 6 because
+[`deploy/README.md`](deploy/README.md) installs the app step by step on Ubuntu
+Server 26.04, following `docs/DEPLOYMENT_SPEC.md`. In short: the API runs under
+Gunicorn rather than `flask run`, the frontend is built with `pnpm build`
+(type-checks, then writes `web/dist`), and nginx serves `web/dist` with `/api`
+proxied to the API. `deploy/` holds every server file: the nginx site, the
+systemd unit, backups, and the Prometheus and Grafana configuration. Updates
+run `sudo /srv/servicedesk/deploy/deploy.sh`. TypeScript is pinned to 6 because
 the Astro checker does not support TypeScript 7 yet.
+
+The API serves Prometheus metrics at `/metrics`: request counts and durations
+by method, endpoint and status. Under Gunicorn, the systemd unit sets
+`PROMETHEUS_MULTIPROC_DIR` so the endpoint adds up all workers. nginx does not
+expose it.
 
 ## Tests
 
