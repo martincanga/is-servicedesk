@@ -13,6 +13,7 @@ import requests
 import yaml
 from flask_jwt_extended import create_access_token
 from jsonschema import Draft4Validator, FormatChecker, RefResolver
+from prometheus_client.parser import text_string_to_metric_families
 from sqlalchemy import create_engine, text
 from werkzeug.serving import make_server
 
@@ -284,3 +285,19 @@ def test_internal_error_rollback(live):
         result = call("POST", "/api/incidents", 500, access, json=INCIDENT)
         assert "private" not in result["message"]
     assert call("GET", "/api/incidents", token=access)["total"] == 0
+
+
+def test_metrics(live):
+    app, call = live
+    call("GET", "/api/incidents/1", 401)
+    call("GET", "/api/incidents/1", 401)
+    exposition = app.test_client().get("/metrics").get_data(as_text=True)
+    labels = {"method": "GET", "endpoint": "api.get_incident", "status": "401"}
+    samples = {
+        (sample.name, sample.labels.get("le")): sample.value
+        for family in text_string_to_metric_families(exposition)
+        for sample in family.samples
+        if labels.items() <= sample.labels.items()
+    }
+    assert samples["flask_http_request_duration_seconds_count", None] == 2
+    assert samples["flask_http_request_duration_seconds_bucket", "1.0"] == 2

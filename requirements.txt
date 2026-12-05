@@ -6,3 +6,5 @@ Werkzeug>=3.0,<4
 psycopg[binary]>=3.1,<4
 email-validator>=2.0,<3
 python-dotenv>=1.0,<2
+gunicorn>=23,<28
+prometheus-flask-exporter>=0.23,<1

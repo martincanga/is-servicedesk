@@ -11,6 +11,7 @@ from .api.errors import register_errors
 from .api.routes import api
 from .db.cli import register_cli
 from .db.models import db
+from .metrics import register_metrics
 
 
 def create_app(config=None):
@@ -37,6 +38,7 @@ def create_app(config=None):
     app.register_blueprint(auth)
     app.register_blueprint(api)
     register_cli(app)
+    register_metrics(app)
 
     @app.after_request
     def no_store(response):
