@@ -1,4 +1,4 @@
-# Incident Management API — Specification
+# IS - Service Desk API — Specification
 
 | | |
 |---|---|

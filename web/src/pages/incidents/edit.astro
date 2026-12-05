@@ -28,7 +28,7 @@ import { priorities, statuses } from '../../lib/labels';
   const form = byId<HTMLFormElement>('incident-form'); const save = byId<HTMLButtonElement>('save');
   async function load() {
     if (editing) {
-      document.title = 'Edit incident · Service Desk'; byId('heading').textContent = 'Edit incident'; save.textContent = 'Save changes';
+      document.title = 'Edit incident · IS - Service Desk'; byId('heading').textContent = 'Edit incident'; save.textContent = 'Save changes';
       if (!id) { notFound(); return; }
       byId('loading').hidden = false;
       try {

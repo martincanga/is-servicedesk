@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Incident Management API
+  title: IS - Service Desk API
   version: 1.0.0
   description: |
     REST API for managing incidents and their comments.

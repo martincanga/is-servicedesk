@@ -1,4 +1,4 @@
-# Service Desk — Front End Specification
+# IS - Service Desk — Front End Specification
 
 | | |
 |---|---|
@@ -39,9 +39,9 @@ Incident ids and the list page number travel in the **query string**, because a 
 
 `src/layouts/Layout.astro` wraps every page.
 
-- Page `<title>`: `<Page name> · Service Desk` (e.g. `Incidents · Service Desk`).
+- Page `<title>`: `<Page name> · IS - Service Desk` (e.g. `Incidents · IS - Service Desk`).
 - Header (on every logged-in page):
-  - **Service Desk** (app name, links to `/incidents`)
+  - **IS - Service Desk** (app name, links to `/incidents`)
   - **Incidents** link → `/incidents`
   - **New incident** link → `/incidents/edit`
   - **Logout** button → clears the tokens and goes to `/login`

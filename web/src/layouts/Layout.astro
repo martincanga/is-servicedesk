@@ -8,7 +8,7 @@ const { title, publicPage = false } = Astro.props;
 <html lang="en">
   <head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · Service Desk</title>
+    <title>{title} · IS - Service Desk</title>
     <script is:inline define:vars={{ protectedPage: !publicPage }}>
       if (protectedPage && !localStorage.getItem('access_token')) {
         location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
