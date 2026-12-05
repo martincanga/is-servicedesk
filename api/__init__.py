@@ -1,3 +1,4 @@
+"""Incident management JSON API: routes, authentication, validation and errors."""
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -6,16 +7,16 @@ from dotenv import load_dotenv
 from flask import Flask
 from flask_jwt_extended import JWTManager
 
-from .api.auth import auth
-from .api.errors import register_errors
-from .api.routes import api
+from .auth import auth
 from .db.cli import register_cli
 from .db.models import db
+from .errors import register_errors
 from .metrics import register_metrics
+from .routes import api
 
 
 def create_app(config=None):
-    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
     app = Flask(__name__)
     app.config.from_mapping(

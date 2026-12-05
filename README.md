@@ -1,7 +1,9 @@
 # IS - Service Desk
 
-Incident tracking with comments: a Flask + PostgreSQL JSON API (`app/`) and a
-static Astro + Tailwind frontend (`web/`). The contracts live in `docs/`:
+Incident tracking with comments: a Flask + PostgreSQL JSON API (`api/`) and a
+static Astro + Tailwind frontend (`web/`). `tests/` holds the API tests
+(`tests/api/`) and the Selenium suite (`tests/e2e/`), `deploy/` the server
+files, and `data/` the local database. The contracts live in `docs/`:
 `API_SPEC.md` and `openapi.yaml` for the API, `FRONTEND_SPEC.md` for the web
 app, and `DEPLOYMENT_SPEC.md` for production.
 
@@ -24,19 +26,19 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 docker compose up -d --wait postgres
-python -m app.backend.db.setup
-flask --app app.backend create-user --name 'Ana' --email 'ana@example.com'
+python -m api.db.setup
+flask --app api create-user --name 'Ana' --email 'ana@example.com'
 ```
 
 `db.setup` creates the schema and the runtime role, which can read and write the
 application tables but cannot change the schema. PostgreSQL only initializes
-when its data folder (`app/backend/db/postgres/`) is empty, so rerun setup after
+when its data folder (`data/postgres/`) is empty, so rerun setup after
 wiping it. `docker compose down` stops the database and keeps the data.
 
 ## Development
 
 ```sh
-flask --app app.backend run           # API on http://127.0.0.1:5000
+flask --app api run                   # API on http://127.0.0.1:5000
 cd web && pnpm install && pnpm dev    # web app on http://127.0.0.1:4321
 ```
 
@@ -81,13 +83,13 @@ Requires Java 21 (via `JAVA_HOME`), Maven, Chrome, Firefox, a desktop session,
 and the development stack above running. From the repository root:
 
 ```sh
-.venv/bin/python web/e2e/run-local.py
+.venv/bin/python tests/e2e/run-local.py
 ```
 
 This reads the root `.env` and runs the Selenium suite (`mvn test` in
-`web/e2e`) in visible Chrome and Firefox windows. To run Maven directly, set
+`tests/e2e`) in visible Chrome and Firefox windows. To run Maven directly, set
 `E2E_BASE_URL`, `E2E_JDBC_URL`, `E2E_DB_USER` and `E2E_DB_PASSWORD` yourself;
 `E2E_CHROME_BINARY` and `E2E_FIREFOX_BINARY` optionally pick browser binaries.
 Each test creates and removes its own user and incidents, leaving existing data
-alone. Reports go to `web/e2e/target/surefire-reports` and final screenshots to
-`web/e2e/target/screenshots`.
+alone. Reports go to `tests/e2e/target/surefire-reports` and final screenshots to
+`tests/e2e/target/screenshots`.

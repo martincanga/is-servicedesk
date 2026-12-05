@@ -32,7 +32,7 @@ main() {
     as_app .venv/bin/pip install --quiet -r requirements.txt
 
     step "Updating the database schema and runtime role"
-    as_app .venv/bin/python -m app.backend.db.setup
+    as_app .venv/bin/python -m api.db.setup
 
     step "Building the front end"
     cd "$APP_DIR/web"

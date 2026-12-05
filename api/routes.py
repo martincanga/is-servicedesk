@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from werkzeug.exceptions import BadRequest, NotFound
 
-from ..db.models import Comment, Incident, Priority, Status, db, utcnow
+from .db.models import Comment, Incident, Priority, Status, db, utcnow
 from .validation import body, pagination
 
 api = Blueprint("api", __name__, url_prefix="/api")

@@ -184,14 +184,14 @@ Virtualenv, dependencies and the schema:
 cd /srv/servicedesk
 sudo -u servicedesk python3 -m venv .venv
 sudo -u servicedesk .venv/bin/pip install -r requirements.txt
-sudo -u servicedesk .venv/bin/python -m app.backend.db.setup
+sudo -u servicedesk .venv/bin/python -m api.db.setup
 ```
 
 The last command prints `Schema ready; runtime role servicedesk_app has
 application data access.` Create the first user (it asks for the password):
 
 ```sh
-sudo -u servicedesk .venv/bin/flask --app app.backend create-user --name '<name>' --email '<email>'
+sudo -u servicedesk .venv/bin/flask --app api create-user --name '<name>' --email '<email>'
 ```
 
 ## 6. Front end (§5.1)
@@ -433,7 +433,7 @@ Run on the server as the admin user.
    ```
 5. Re-apply the runtime role's grants:
    ```sh
-   sudo -u servicedesk sh -c 'cd /srv/servicedesk && .venv/bin/python -m app.backend.db.setup'
+   sudo -u servicedesk sh -c 'cd /srv/servicedesk && .venv/bin/python -m api.db.setup'
    ```
 6. Start the app:
    ```sh

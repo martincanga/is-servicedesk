@@ -22,4 +22,4 @@ defaults = {
 }
 for key, value in defaults.items():
     environment.setdefault(key, value)
-raise SystemExit(subprocess.call(['mvn', '-B', '-ntp', 'test'], cwd=root / 'web/e2e', env=environment))
+raise SystemExit(subprocess.call(['mvn', '-B', '-ntp', 'test'], cwd=root / 'tests/e2e', env=environment))

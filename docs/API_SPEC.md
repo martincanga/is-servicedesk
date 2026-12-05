@@ -184,7 +184,7 @@ Flask-JWT-Extended returns `{"msg": ...}` by default, so its error loaders must 
 - An `Incident` owns its `Comment`s: deleting the incident deletes its comments.
 - A `User` writes `Comment`s: deleting the user keeps the comments and sets their `user_id` to `NULL`.
 
-### 2.2 Models (`app/models.py`)
+### 2.2 Models (`api/db/models.py`)
 
 ```python
 import enum
@@ -302,18 +302,18 @@ Two Flask `Blueprint`s, both under `/api`:
 
 | Endpoint | Module | Function | Decorator |
 |---|---|---|---|
-| `POST /api/auth/login` | `app/auth.py` | `login()` | — |
-| `POST /api/auth/refresh` | `app/auth.py` | `refresh()` | `@jwt_required(refresh=True)` |
-| `GET /api/incidents` | `app/routes.py` | `list_incidents()` | `@jwt_required()` |
-| `GET /api/incidents/<int:id>` | `app/routes.py` | `get_incident(id)` | `@jwt_required()` |
-| `POST /api/incidents` | `app/routes.py` | `create_incident()` | `@jwt_required()` |
-| `PUT /api/incidents/<int:id>` | `app/routes.py` | `update_incident(id)` | `@jwt_required()` |
-| `DELETE /api/incidents/<int:id>` | `app/routes.py` | `delete_incident(id)` | `@jwt_required()` |
-| `GET /api/incidents/<int:id>/comments` | `app/routes.py` | `list_comments(id)` | `@jwt_required()` |
-| `POST /api/incidents/<int:id>/comments` | `app/routes.py` | `create_comment(id)` | `@jwt_required()` |
+| `POST /api/auth/login` | `api/auth.py` | `login()` | — |
+| `POST /api/auth/refresh` | `api/auth.py` | `refresh()` | `@jwt_required(refresh=True)` |
+| `GET /api/incidents` | `api/routes.py` | `list_incidents()` | `@jwt_required()` |
+| `GET /api/incidents/<int:id>` | `api/routes.py` | `get_incident(id)` | `@jwt_required()` |
+| `POST /api/incidents` | `api/routes.py` | `create_incident()` | `@jwt_required()` |
+| `PUT /api/incidents/<int:id>` | `api/routes.py` | `update_incident(id)` | `@jwt_required()` |
+| `DELETE /api/incidents/<int:id>` | `api/routes.py` | `delete_incident(id)` | `@jwt_required()` |
+| `GET /api/incidents/<int:id>/comments` | `api/routes.py` | `list_comments(id)` | `@jwt_required()` |
+| `POST /api/incidents/<int:id>/comments` | `api/routes.py` | `create_comment(id)` | `@jwt_required()` |
 
 ```python
-# app/auth.py
+# api/auth.py
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import (create_access_token, create_refresh_token,
                                 get_jwt_identity, jwt_required)
@@ -332,7 +332,7 @@ def refresh(): ...      # 200 {access_token}
 ```
 
 ```python
-# app/routes.py
+# api/routes.py
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from .models import db, Incident, Comment, Priority, Status

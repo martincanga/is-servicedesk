@@ -3,4 +3,5 @@ __pycache__/
 *.py[cod]
 .env
 .pytest_cache/
-app/backend/db/postgres/
+data/postgres/
+tests/e2e/target/

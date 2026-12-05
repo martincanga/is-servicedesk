@@ -1,6 +1,6 @@
 """Initialize the schema and grant the dedicated runtime role its privileges.
 
-Run from the repository root: python -m app.backend.db.setup
+Run from the repository root: python -m api.db.setup
 Administrator credentials are used only by this provisioning command.
 """
 import os
@@ -11,13 +11,13 @@ from dotenv import load_dotenv
 from psycopg import sql
 from sqlalchemy.engine import URL, make_url
 
-from app.backend import create_app
+from api import create_app
 
 from .models import db
 
 
 def main():
-    load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     runtime = make_url(os.environ["DATABASE_URL"])
     admin_user = os.environ["POSTGRES_USER"]
     admin_password = os.environ["POSTGRES_PASSWORD"]

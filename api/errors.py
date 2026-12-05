@@ -1,7 +1,7 @@
 from flask import jsonify
 from werkzeug.exceptions import HTTPException
 
-from ..db.models import db
+from .db.models import db
 
 ERROR_CODES = {401: "unauthorized", 404: "not_found"}
 

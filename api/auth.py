@@ -7,7 +7,7 @@ from flask_jwt_extended import (
 )
 from werkzeug.exceptions import Unauthorized
 
-from ..db.models import User, db
+from .db.models import User, db
 from .validation import body
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")

@@ -17,8 +17,8 @@ from prometheus_client.parser import text_string_to_metric_families
 from sqlalchemy import create_engine, text
 from werkzeug.serving import make_server
 
-from app.backend import create_app
-from app.backend.db.models import Comment, db
+from api import create_app
+from api.db.models import Comment, db
 
 SPEC = yaml.safe_load(Path("docs/openapi.yaml").read_text())
 ERROR_CODES = {400: "bad_request", 401: "unauthorized", 404: "not_found", 500: "internal_error"}

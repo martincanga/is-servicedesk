@@ -133,7 +133,7 @@ Group=servicedesk
 WorkingDirectory=/srv/servicedesk
 RuntimeDirectory=servicedesk
 Environment=PROMETHEUS_MULTIPROC_DIR=/run/servicedesk
-ExecStart=/srv/servicedesk/.venv/bin/gunicorn -c /srv/servicedesk/deploy/gunicorn.conf.py "app.backend:create_app()"
+ExecStart=/srv/servicedesk/.venv/bin/gunicorn -c /srv/servicedesk/deploy/gunicorn.conf.py "api:create_app()"
 Restart=on-failure
 
 [Install]
@@ -257,20 +257,20 @@ proxy_set_header X-Forwarded-Proto $scheme;
 
 | Role | Created by | Privileges | Used by |
 |---|---|---|---|
-| `servicedesk_owner` | install (as `postgres`) | `LOGIN`, `CREATEROLE` (to manage `servicedesk_app`), password, not superuser; owns database `servicedesk` | `python -m app.backend.db.setup`, backups, restores |
-| `servicedesk_app` | `python -m app.backend.db.setup` | Data access to the three tables and their sequences only | The running app (`DATABASE_URL`) |
+| `servicedesk_owner` | install (as `postgres`) | `LOGIN`, `CREATEROLE` (to manage `servicedesk_app`), password, not superuser; owns database `servicedesk` | `python -m api.db.setup`, backups, restores |
+| `servicedesk_app` | `python -m api.db.setup` | Data access to the three tables and their sequences only | The running app (`DATABASE_URL`) |
 | `postgres_exporter` | install (as `postgres`) | `LOGIN`, password, member of `pg_monitor` | postgres_exporter |
 
 ### 8.3 Schema
 Created by the backend's own command, run as `servicedesk` from `/srv/servicedesk`:
 ```
-.venv/bin/python -m app.backend.db.setup
+.venv/bin/python -m api.db.setup
 ```
 It creates missing tables, enums and indexes as `servicedesk_owner` and creates/updates `servicedesk_app` with its grants. It is safe to repeat. It does not migrate existing tables.
 
 The first user is created with:
 ```
-.venv/bin/flask --app app.backend create-user --name '<name>' --email '<email>'
+.venv/bin/flask --app api create-user --name '<name>' --email '<email>'
 ```
 
 ## 9. Monitoring
@@ -408,7 +408,7 @@ Run on the server as the admin user.
      PGPASSWORD="$POSTGRES_PASSWORD" pg_restore -h 127.0.0.1 -U "$POSTGRES_USER" \
      -d "$POSTGRES_DB" --exit-on-error /var/backups/servicedesk/<file>.dump'
    ```
-5. Re-apply the runtime role's grants: `sudo -u servicedesk sh -c 'cd /srv/servicedesk && .venv/bin/python -m app.backend.db.setup'`.
+5. Re-apply the runtime role's grants: `sudo -u servicedesk sh -c 'cd /srv/servicedesk && .venv/bin/python -m api.db.setup'`.
 6. Start the app: `sudo systemctl start servicedesk`.
 7. Check: log in on the website, open the incident list and an incident with comments.
 
@@ -418,7 +418,7 @@ Run by the admin user: `sudo /srv/servicedesk/deploy/deploy.sh`. Steps, stopping
 
 1. As `servicedesk`: `git -C /srv/servicedesk pull --ff-only`.
 2. As `servicedesk`: `.venv/bin/pip install -r requirements.txt`.
-3. As `servicedesk`: `.venv/bin/python -m app.backend.db.setup` (idempotent; creates anything new).
+3. As `servicedesk`: `.venv/bin/python -m api.db.setup` (idempotent; creates anything new).
 4. As `servicedesk`: `cd web && pnpm install --frozen-lockfile && pnpm build`.
 5. `systemctl restart servicedesk`.
 6. `nginx -t && systemctl reload nginx` (in case `deploy/nginx` changed; copying changed config into `/etc` stays manual).

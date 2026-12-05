@@ -9,7 +9,7 @@ Group=servicedesk
 WorkingDirectory=/srv/servicedesk
 RuntimeDirectory=servicedesk
 Environment=PROMETHEUS_MULTIPROC_DIR=/run/servicedesk
-ExecStart=/srv/servicedesk/.venv/bin/gunicorn -c /srv/servicedesk/deploy/gunicorn.conf.py "app.backend:create_app()"
+ExecStart=/srv/servicedesk/.venv/bin/gunicorn -c /srv/servicedesk/deploy/gunicorn.conf.py "api:create_app()"
 Restart=on-failure
 
 [Install]

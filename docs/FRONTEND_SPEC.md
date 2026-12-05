@@ -12,7 +12,7 @@
 | UI language | English |
 | Location | `web/` |
 | Backend contract | [`API_SPEC.md`](API_SPEC.md), [`openapi.yaml`](openapi.yaml) |
-| End-to-end tests | Selenium, Java 21, Maven, JUnit 5, in `web/e2e/` |
+| End-to-end tests | Selenium, Java 21, Maven, JUnit 5, in `tests/e2e/` |
 
 ## 1. Architecture
 
@@ -189,27 +189,26 @@ web/
 ├── astro.config.mjs        # static output, /api dev proxy, / → /incidents redirect
 ├── package.json
 ├── tsconfig.json
-├── src/
-│   ├── layouts/
-│   │   └── Layout.astro
-│   ├── components/
-│   │   └── Header.astro
-│   ├── lib/
-│   │   ├── api.ts          # fetch wrapper: auth header, 401 → refresh → retry
-│   │   ├── auth.ts         # token storage, login redirect, logout
-│   │   ├── types.ts        # Incident, IncidentPage, Comment, Error (match openapi.yaml)
-│   │   ├── labels.ts       # value → label / colour for priority and status
-│   │   ├── ui.ts           # DOM helpers: badges, dates, comments
-│   │   └── validation.ts   # client-side form rules
-│   ├── pages/
-│   │   ├── login.astro
-│   │   └── incidents/
-│   │       ├── index.astro
-│   │       ├── detail.astro
-│   │       └── edit.astro
-│   └── styles/
-│       └── global.css      # Tailwind entry
-└── e2e/                    # Selenium tests (§10)
+└── src/
+    ├── layouts/
+    │   └── Layout.astro
+    ├── components/
+    │   └── Header.astro
+    ├── lib/
+    │   ├── api.ts          # fetch wrapper: auth header, 401 → refresh → retry
+    │   ├── auth.ts         # token storage, login redirect, logout
+    │   ├── types.ts        # Incident, IncidentPage, Comment, Error (match openapi.yaml)
+    │   ├── labels.ts       # value → label / colour for priority and status
+    │   ├── ui.ts           # DOM helpers: badges, dates, comments
+    │   └── validation.ts   # client-side form rules
+    ├── pages/
+    │   ├── login.astro
+    │   └── incidents/
+    │       ├── index.astro
+    │       ├── detail.astro
+    │       └── edit.astro
+    └── styles/
+        └── global.css      # Tailwind entry
 ```
 
 ### TypeScript types (`src/lib/types.ts`)
@@ -255,7 +254,7 @@ export interface ApiError {
 
 | | |
 |---|---|
-| Location | `web/e2e/` (its own Maven project) |
+| Location | `tests/e2e/` (its own Maven project) |
 | Language | Java 21 |
 | Build | Maven |
 | Framework | JUnit 5 |
