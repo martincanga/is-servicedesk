@@ -161,6 +161,7 @@ def test_end_to_end(live):
         for message in ["First", "Second"]
     ]
     assert all(comment["user_id"] == 1 for comment in comments)
+    assert all(comment["user_name"] == "Ana" for comment in comments)
     assert call("GET", path + "/comments", token=access) == comments
 
     # Delete
@@ -264,6 +265,7 @@ def test_database_defaults_and_user_deletion(live):
         db.session.execute(text("DELETE FROM users WHERE id = 1"))
         db.session.commit()
         assert db.session.get(Comment, comment.id).user_id is None
+        assert db.session.get(Comment, comment.id).to_dict()["user_name"] is None
 
         db.session.execute(text("DELETE FROM incidents WHERE id = :id"), {"id": row.id})
         db.session.commit()

@@ -396,7 +396,7 @@ components:
 
     Comment:
       type: object
-      required: [id, incident_id, user_id, comment, created_at]
+      required: [id, incident_id, user_id, user_name, comment, created_at]
       properties:
         id:
           type: integer
@@ -412,6 +412,12 @@ components:
           readOnly: true
           description: Author of the comment; null if the user was deleted
           example: 3
+        user_name:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Name of the author; null if the user was deleted
+          example: Ana García
         comment:
           type: string
           example: Failover to the replica completed, investigating root cause.

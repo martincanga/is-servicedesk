@@ -107,6 +107,7 @@ class Comment(db.Model):
             "id": self.id,
             "incident_id": self.incident_id,
             "user_id": self.user_id,
+            "user_name": self.user.name if self.user else None,
             "comment": self.comment,
             "created_at": self.created_at.isoformat(),
         }

@@ -127,13 +127,14 @@ Returns the comments of the incident, oldest first (by `created_at`). `404` if t
     "id": 7,
     "incident_id": 42,
     "user_id": 3,
+    "user_name": "Ana García",
     "comment": "Failover to the replica completed, investigating root cause.",
     "created_at": "2026-12-05T09:31:02+00:00"
   }
 ]
 ```
 
-`user_id` is `null` if the author has been deleted.
+`user_name` is the author's `users.name`, included so clients can show who wrote the comment without a user endpoint. `user_id` and `user_name` are both `null` if the author has been deleted.
 
 #### `POST /api/incidents/{id}/comments`
 
@@ -289,6 +290,7 @@ class Comment(db.Model):
             "id": self.id,
             "incident_id": self.incident_id,
             "user_id": self.user_id,
+            "user_name": self.user.name if self.user else None,
             "comment": self.comment,
             "created_at": self.created_at.isoformat(),
         }
