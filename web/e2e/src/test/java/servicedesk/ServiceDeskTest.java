@@ -117,6 +117,12 @@ class ServiceDeskTest {
             try (ResultSet result = query.executeQuery()) { result.next(); return result.getLong(1); }
         }
     }
+    String status(long id) {
+        try (PreparedStatement query = db.prepareStatement("SELECT status FROM incidents WHERE id=?")) {
+            query.setLong(1,id); try (ResultSet result = query.executeQuery()) { result.next(); return result.getString(1); }
+        } catch (SQLException e) { throw new RuntimeException(e); }
+    }
+    WebElement statusOption(String value) { return driver.findElement(By.cssSelector("#status-menu [data-value='" + value + "']")); }
     void seedComment(long id, String text) throws SQLException {
         try (PreparedStatement query = db.prepareStatement("INSERT INTO comments(incident_id,user_id,comment) VALUES (?,?,?)")) {
             query.setLong(1,id); query.setLong(2,userId); query.setString(3,text); query.executeUpdate();
@@ -186,6 +192,30 @@ class ServiceDeskTest {
         assertEquals(1,ownIncidentCount());
         click("delete"); click("delete-confirm"); path("/incidents");
         assertEquals(0,ownIncidentCount());
+    }
+
+    @ParameterizedTest @ValueSource(strings={"chrome","firefox"})
+    void changeStatusFromDetail(String browser) throws Exception {
+        browser(browser); long id=seed("status"); signIn();
+        visit("/incidents/detail?id="+id); visible("content");
+        click("status-button"); visible("status-menu");
+        assertEquals("true",statusOption("open").getDomAttribute("aria-selected"));
+        statusOption("in_progress").click();
+        wait.until(d -> status(id).equals("in_progress"));
+        wait.until(d -> "true".equals(statusOption("in_progress").getDomAttribute("aria-selected")));
+        assertFalse(element("status-menu").isDisplayed());
+        // Keyboard: open with the arrow key, move down to Closed, pick it with Enter.
+        element("status-button").sendKeys(Keys.ARROW_DOWN); visible("status-menu");
+        driver.switchTo().activeElement().sendKeys(Keys.ARROW_DOWN);
+        driver.switchTo().activeElement().sendKeys(Keys.ENTER);
+        wait.until(d -> status(id).equals("closed"));
+        // Escape closes the menu without saving.
+        click("status-button"); visible("status-menu");
+        driver.switchTo().activeElement().sendKeys(Keys.ESCAPE);
+        wait.until(d -> !element("status-menu").isDisplayed());
+        assertEquals("closed",status(id));
+        visit("/incidents/detail?id="+id); visible("content");
+        assertEquals("true",statusOption("closed").getDomAttribute("aria-selected"));
     }
 
     @ParameterizedTest @ValueSource(strings={"chrome","firefox"})

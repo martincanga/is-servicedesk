@@ -132,6 +132,23 @@
         @apply mt-2 text-sm text-danger;
     }
 
+    /* Status picker on the incident detail page */
+    .status-button {
+        @apply inline-flex items-center gap-1 text-sm;
+    }
+    .status-menu {
+        @apply absolute top-full left-0 z-10 mt-1 min-w-48 border border-ink bg-surface py-1;
+    }
+    .status-option {
+        @apply flex cursor-pointer items-center gap-2 px-3 py-1.5 hover:bg-page focus:bg-page focus:outline-none;
+    }
+    .status-check {
+        @apply invisible w-3;
+    }
+    .status-option[aria-selected="true"] .status-check {
+        @apply visible;
+    }
+
     /* Pagination */
     .pager-item {
         @apply inline-flex min-h-10 min-w-10 items-center justify-center border border-line bg-surface px-3 text-sm;

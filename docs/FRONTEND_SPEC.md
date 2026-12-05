@@ -104,6 +104,9 @@ Removes both tokens from `localStorage` and goes to `/login`. No API call is nee
 ### 5.2 Incident detail (`/incidents/detail?id=N`)
 - Calls `GET /api/incidents/{id}` and `GET /api/incidents/{id}/comments`.
 - Shows: title, priority badge, status badge, description (whitespace and line breaks preserved), created and updated dates.
+- The status badge is a button (badge followed by `▾`). Clicking it opens a menu listing every status as a badge, with a check mark on the current one.
+  - Picking a different status saves it immediately with `PUT /api/incidents/{id}`, resending the title, description and priority as loaded. The badge is disabled while saving and only changes on success; errors show in the page's error banner. On success the **Updated** date is refreshed.
+  - Keyboard: ↓/↑ on the badge opens the menu; ↓/↑, Home and End move between statuses; Enter or Space picks; Escape closes without saving. Clicking outside also closes it.
 - Actions:
   - **Edit** → `/incidents/edit?id=<id>`
   - **Delete** → opens a confirmation dialog (§5.4)

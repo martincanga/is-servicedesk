@@ -15,7 +15,7 @@ import Layout from "../../layouts/Layout.astro";
         <div class="mb-8 flex flex-wrap items-start justify-between gap-6">
             <div class="min-w-0 flex-1">
                 <h1 id="incident-title" class="break-words"></h1>
-                <div id="badges" class="mt-4 flex gap-2"></div>
+                <div id="badges" class="mt-4 flex items-center gap-2"></div>
             </div>
             <div class="flex gap-3">
                 <a id="edit" class="button-secondary">
@@ -61,11 +61,7 @@ import Layout from "../../layouts/Layout.astro";
             </form>
         </section>
     </div>
-    <dialog
-        id="delete-dialog"
-        aria-labelledby="delete-message"
-        class="border border-line bg-surface p-8 text-ink"
-    >
+    <dialog id="delete-dialog" aria-labelledby="delete-message" class="border border-line bg-surface p-8 text-ink">
         <p id="delete-message" class="max-w-md text-lg leading-relaxed"></p>
         <ErrorBanner id="dialog-error" class="mt-5" />
         <div class="mt-8 flex justify-end gap-3">
@@ -93,6 +89,7 @@ import Layout from "../../layouts/Layout.astro";
         renderComment,
         whileBusy,
     } from "../../lib/ui";
+    import { statusPicker } from "../../lib/status-picker";
     import { required, showErrors } from "../../lib/validation";
 
     const id = positiveInteger(new URLSearchParams(location.search).get("id"));
@@ -101,10 +98,21 @@ import Layout from "../../layouts/Layout.astro";
     const noComments = byId("no-comments");
     const dialog = byId<HTMLDialogElement>("delete-dialog");
 
+    /** Save a new status. PUT replaces the whole incident, so resend the other fields as loaded. */
+    async function saveStatus(incident: Incident, status: Incident["status"]): Promise<void> {
+        const { title, description, priority } = incident;
+        const updated = await api<Incident>(path, "PUT", { title, description, priority, status });
+        Object.assign(incident, updated);
+        byId("updated").replaceChildren(date(updated.updated_at));
+    }
+
     function showIncident(incident: Incident): void {
         byId("incident-title").textContent = incident.title;
         byId("incident-description").textContent = incident.description;
-        byId("badges").append(badge(incident.priority), badge(incident.status));
+        byId("badges").append(
+            badge(incident.priority),
+            statusPicker(incident.status, (status) => saveStatus(incident, status)),
+        );
         byId("created").append(date(incident.created_at));
         byId("updated").append(date(incident.updated_at));
         byId<HTMLAnchorElement>("edit").href = `/incidents/edit?id=${id}`;
