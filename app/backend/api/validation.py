@@ -1,3 +1,5 @@
+import re
+
 from flask import request
 from werkzeug.exceptions import BadRequest
 
@@ -27,3 +29,16 @@ def body(fields, *, nonempty=(), enums=None):
             raise BadRequest(f"Invalid '{field}'") from None
     return data
 
+
+def pagination(name, default, maximum=None):
+    """Return a positive integer query parameter, or `default` when absent."""
+    value = request.args.get(name)
+    if value is None:
+        return default
+    if not re.fullmatch(r"[0-9]+", value):
+        raise BadRequest(f"'{name}' must be an integer")
+
+    number = int(value)
+    if number < 1 or (maximum is not None and number > maximum):
+        raise BadRequest(f"'{name}' is outside its allowed range")
+    return number

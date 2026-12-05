@@ -8,6 +8,7 @@ from flask_jwt_extended import JWTManager
 
 from .api.auth import auth
 from .api.errors import register_errors
+from .api.routes import api
 from .db.cli import register_cli
 from .db.models import db
 
@@ -34,5 +35,6 @@ def create_app(config=None):
 
     register_errors(app, jwt)
     app.register_blueprint(auth)
+    app.register_blueprint(api)
     register_cli(app)
     return app
