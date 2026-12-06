@@ -82,6 +82,8 @@ can create schemas, since the runtime role cannot. Without `TEST_DATABASE_URL`,
 the tests are skipped. Pass `tests` explicitly: pytest cannot read the database
 data folder.
 
+#### [API Docs](https://martincanga.github.io/is-servicedesk/)
+
 ### Browser
 
 Requires Java 21 (via `JAVA_HOME`), Maven, Chrome, Firefox, a desktop session,
