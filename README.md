@@ -1,5 +1,10 @@
 # IS - Service Desk
 
+<img width="1600" height="1000" alt="screenshot-rocks" src="https://github.com/user-attachments/assets/df898306-5ef3-45d2-b90a-5e3233c12687" />
+<br />
+<br />
+
+## Intro
 Incident tracking with comments: a Flask + PostgreSQL JSON API (`api/`) and a
 static Astro + Tailwind frontend (`web/`). `tests/` holds the API tests
 (`tests/api/`) and the Selenium suite (`tests/e2e/`), `deploy/` the server
