@@ -1,0 +1,60 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="com" name="Comunicaciones">
+    <mxGraphModel dx="1194" dy="2184" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="840" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;fontSize=18;" value="&lt;b&gt;Comunicaciones&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="800" as="geometry" />
+        </mxCell>
+        <mxCell id="web" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Web App&lt;br&gt;(Astro + TypeScript)" vertex="1">
+          <mxGeometry height="70" width="140" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="routes" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#b0e3e6;strokeColor=#0e8088;" value="API Routes" vertex="1">
+          <mxGeometry height="70" width="140" x="380" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="domain" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;" value="Modelos&lt;br&gt;(SQLAlchemy)" vertex="1">
+          <mxGeometry height="70" width="140" x="660" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="cli" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Flask CLI" vertex="1">
+          <mxGeometry height="70" width="140" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="cmd" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#b0e3e6;strokeColor=#0e8088;" value="Comandos" vertex="1">
+          <mxGeometry height="70" width="140" x="380" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="pg" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="PostgreSQL" vertex="1">
+          <mxGeometry height="80" width="100" x="680" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="cron" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" value="Cron&lt;br&gt;backup.sh" vertex="1">
+          <mxGeometry height="90" width="100" x="680" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" edge="1" parent="1" source="web" style="endArrow=block;endFill=1;html=1;strokeWidth=2;fontSize=11;align=left;verticalAlign=bottom;labelBackgroundColor=none;" target="routes" value="1: POST /api/auth/login&lt;br&gt;2: POST /api/auth/refresh&lt;br&gt;3: GET · POST · PUT · DELETE /api/incidents&lt;br&gt;4: GET · POST /api/incidents/{id}/comments">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="10" y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m1r" edge="1" parent="1" source="routes" style="endArrow=block;endFill=1;html=1;dashed=1;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.8;entryX=1;entryY=0.8;" target="web" value="JSON (tokens JWT · datos · errores)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sepl" parent="1" style="text;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=center;fontSize=11;" value="&lt;i&gt;HTTP · Authorization: Bearer JWT&lt;/i&gt;" vertex="1">
+          <mxGeometry height="22" width="200" x="160" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" edge="1" parent="1" source="routes" style="endArrow=block;endFill=1;html=1;strokeWidth=2;fontSize=11;labelBackgroundColor=#ffffff;" target="domain" value="consultas ORM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" edge="1" parent="1" source="domain" style="endArrow=block;endFill=1;html=1;strokeWidth=2;fontSize=11;labelBackgroundColor=#ffffff;" target="pg" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" edge="1" parent="1" source="cli" style="endArrow=block;endFill=1;html=1;strokeWidth=2;fontSize=11;labelBackgroundColor=#ffffff;" target="cmd" value="init-db · create-user">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" edge="1" parent="1" source="cmd" style="endArrow=block;endFill=1;html=1;strokeWidth=2;fontSize=11;labelBackgroundColor=#ffffff;" target="domain" value="crear esquema / usuario">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" edge="1" parent="1" source="cron" style="endArrow=block;endFill=1;html=1;strokeWidth=2;fontSize=11;labelBackgroundColor=#ffffff;" target="pg" value="pg_dump (03:00)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

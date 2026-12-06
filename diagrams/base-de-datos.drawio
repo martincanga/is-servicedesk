@@ -1,0 +1,83 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="db" name="Base de datos">
+    <mxGraphModel dx="1502" dy="958" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="820" pageHeight="440" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="users" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=13;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="users" vertex="1">
+          <mxGeometry height="134" width="210" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="users_0" parent="users" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;fontStyle=4;" value="&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;&amp;nbsp;id : serial" vertex="1">
+          <mxGeometry height="26" width="210" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="users_1" parent="users" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;name : varchar(255) NN" vertex="1">
+          <mxGeometry height="26" width="210" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="users_2" parent="users" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;email : varchar(255) NN UNIQUE" vertex="1">
+          <mxGeometry height="26" width="210" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="users_3" parent="users" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;password_hash : varchar(255) NN" vertex="1">
+          <mxGeometry height="26" width="210" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="comments" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=13;fillColor=#d5e8d4;strokeColor=#82b366;swimlaneFillColor=#ffffff;" value="comments" vertex="1">
+          <mxGeometry height="160" width="210" x="300" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_0" parent="comments" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;fontStyle=4;" value="&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;&amp;nbsp;id : serial" vertex="1">
+          <mxGeometry height="26" width="210" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_1" parent="comments" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;&amp;nbsp;incident_id : int NN" vertex="1">
+          <mxGeometry height="26" width="210" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_2" parent="comments" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;&amp;nbsp;user_id : int NULL" vertex="1">
+          <mxGeometry height="26" width="210" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_3" parent="comments" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;comment : text NN" vertex="1">
+          <mxGeometry height="26" width="210" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_4" parent="comments" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;created_at : timestamptz NN" vertex="1">
+          <mxGeometry height="26" width="210" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="incidents" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=0;marginBottom=0;html=1;fontSize=13;fillColor=#ffe6cc;strokeColor=#d79b00;swimlaneFillColor=#ffffff;" value="incidents" vertex="1">
+          <mxGeometry height="212" width="210" x="600" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="incidents_0" parent="incidents" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;fontStyle=4;" value="&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;&amp;nbsp;id : serial" vertex="1">
+          <mxGeometry height="26" width="210" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="incidents_1" parent="incidents" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;title : varchar(255) NN" vertex="1">
+          <mxGeometry height="26" width="210" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="incidents_2" parent="incidents" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;description : text NN" vertex="1">
+          <mxGeometry height="26" width="210" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="incidents_3" parent="incidents" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;priority : priority NN" vertex="1">
+          <mxGeometry height="26" width="210" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="incidents_4" parent="incidents" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;status : status NN = &#39;open&#39;" vertex="1">
+          <mxGeometry height="26" width="210" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="incidents_5" parent="incidents" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;created_at : timestamptz NN" vertex="1">
+          <mxGeometry height="26" width="210" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="incidents_6" parent="incidents" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=6;fontSize=11;" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;updated_at : timestamptz NN" vertex="1">
+          <mxGeometry height="26" width="210" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pr" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;«enum» priority&lt;/b&gt;&lt;br&gt;low · medium · high" vertex="1">
+          <mxGeometry height="44" width="210" x="600" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="e_st" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;«enum» status&lt;/b&gt;&lt;br&gt;open · in_progress · closed" vertex="1">
+          <mxGeometry height="44" width="210" x="600" y="354" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" edge="1" parent="1" source="comments_2" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;labelBackgroundColor=#ffffff;endSize=12;startSize=12;startArrow=ERzeroToMany;endArrow=ERzeroToOne;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="users_0" value="">
+          <mxGeometry relative="1" x="-0.0141" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r2" edge="1" parent="1" source="comments_1" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;labelBackgroundColor=#ffffff;endSize=12;startSize=12;startArrow=ERzeroToMany;endArrow=ERmandOne;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="incidents_0" value="">
+          <mxGeometry relative="1" x="0.1034" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
