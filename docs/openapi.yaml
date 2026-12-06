@@ -10,7 +10,7 @@ info:
     `Authorization: Bearer <token>` header. `POST /api/auth/refresh` takes the
     refresh token; every other endpoint takes the access token.
 servers:
-  - url: http://localhost:5000
+  - url: https://is-servicedesk.duckdns.org
     description: Local development server
 
 tags:
